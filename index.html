@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KPOP DEMON HUNTERS MAKE 10</title>
+  <style>
+    :root {
+      --purple-1: #5f2dbf;
+      --purple-2: #7b43df;
+      --yellow-1: #ffe66d;
+      --yellow-2: #ffd93d;
+      --green: #2fbf56;
+      --blue: #3a86ff;
+      --red: #f94144;
+      --teal: #27c6a7;
+      --ink: #2f1a52;
+      --panel: rgba(255, 255, 255, 0.88);
+      --shadow: 0 10px 28px rgba(20, 10, 35, 0.2);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { font-size: 87.5%; }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Comic Sans MS", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 15%, rgba(255, 230, 109, 0.55), transparent 22%),
+        radial-gradient(circle at 85% 20%, rgba(123, 67, 223, 0.35), transparent 28%),
+        linear-gradient(135deg, #fef9d9 0%, #f9f1ff 35%, #f5e7ff 60%, #fff5c9 100%);
+      min-height: 100vh;
+      padding: 10px;
+    }
+
+    .game-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--purple-1), var(--purple-2));
+      color: white;
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .title {
+      font-weight: 900;
+      font-size: clamp(1rem, 3vw, 1.6rem);
+      letter-spacing: 0.5px;
+      font-family: "Hunters K Pop", "Impact", "Arial Black", "Trebuchet MS", sans-serif;
+      text-transform: none;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.22), 0 0 10px rgba(255, 230, 109, 0.35);
+    }
+
+    .hud {
+      display: flex;
+      gap: 10px;
+      font-size: clamp(0.9rem, 2vw, 1.1rem);
+      font-weight: 800;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 6px 12px;
+      white-space: nowrap;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr minmax(220px, 260px);
+      gap: 8px;
+      align-items: start;
+    }
+
+    .side-panel {
+      background: var(--panel);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 8px;
+      width: 100%;
+      max-width: 260px;
+      justify-self: end;
+    }
+
+    .center-panel {
+      background: var(--panel);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      place-items: center;
+    }
+
+    .play-stage {
+      position: relative;
+      width: min(760px, 96vw);
+      height: min(360px, 68vw);
+      display: grid;
+      place-items: center;
+      overflow: visible;
+    }
+
+    .drop-zone {
+      width: min(330px, 92vw);
+      padding: 10px;
+      border-radius: 16px;
+      border: 4px dashed rgba(95, 45, 191, 0.45);
+      background: rgba(255, 255, 255, 0.76);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      position: relative;
+      z-index: 4;
+    }
+
+    .drop-zone.active {
+      transform: scale(1.02);
+      box-shadow: 0 0 0 6px rgba(58, 134, 255, 0.15);
+    }
+
+    .ten-frame {
+      width: 100%;
+      aspect-ratio: 5 / 2;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 8px;
+      border: 3px solid #673ab7;
+      border-radius: 12px;
+      padding: 8px;
+      background: white;
+    }
+
+    .ten-frame.small {
+      width: 104px;
+      height: 50px;
+      border-width: 2px;
+      gap: 4px;
+      padding: 5px;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+      position: absolute;
+      box-shadow: 0 4px 12px rgba(42, 22, 81, 0.18);
+      transition: box-shadow 0.15s ease;
+      background: #ffffff;
+    }
+
+    .ten-frame.small.dragging {
+      cursor: grabbing;
+      opacity: 0.85;
+      box-shadow: 0 8px 16px rgba(42, 22, 81, 0.3), 0 0 0 4px rgba(255, 217, 61, 0.35);
+      z-index: 30;
+    }
+
+    .dot {
+      border-radius: 50%;
+      border: 2px solid #d8d6eb;
+      background: #f3f2fb;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .dot.green { background: var(--green); border-color: #1f8f3e; }
+    .dot.blue { background: var(--blue); border-color: #1e63c3; }
+    .dot.red { background: var(--red); border-color: #c42b32; }
+    .dot.teal { background: var(--teal); border-color: #15987f; }
+
+    .rumi-wrap {
+      position: absolute;
+      width: min(300px, 66vw);
+      height: min(390px, 86vw);
+      display: grid;
+      place-items: end center;
+      left: 50%;
+      bottom: 2px;
+      transform: translateX(-50%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .rumi {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      animation: idleSway 2.4s ease-in-out infinite;
+      transform-origin: center bottom;
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      place-items: end center;
+      padding: 0;
+    }
+
+    .rumi::after {
+      content: none;
+    }
+
+    .rumi-img {
+      max-width: 100%;
+      max-height: 98%;
+      object-fit: contain;
+      object-position: bottom center;
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 8px 10px rgba(44, 25, 88, 0.28));
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .rumi-fallback {
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      display: none;
+      place-items: center;
+      font-size: clamp(1.3rem, 5vw, 2.2rem);
+      font-weight: 900;
+      color: #4f2da4;
+      background: linear-gradient(140deg, #fbd65e 0%, #ffd4f0 46%, #d5ccff 100%);
+    }
+
+    .rumi.show-fallback .rumi-fallback {
+      display: grid;
+    }
+
+    .rumi.show-fallback .rumi-img {
+      display: none;
+    }
+
+    .rumi.celebrate {
+      animation: celebrate 0.55s ease-in-out 2, idleSway 2.4s ease-in-out infinite;
+    }
+
+    .rumi.celebrate::before {
+      content: "THUMBS UP!";
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #fff;
+      background: #3a86ff;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      padding: 3px 7px;
+      transform: rotate(-8deg);
+      z-index: 2;
+    }
+
+    .sparkles {
+      position: absolute;
+      inset: -12px;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .sparkles.show { opacity: 1; }
+
+    .sparkles span {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.38);
+      animation: sparkleBurst 0.9s ease forwards;
+    }
+
+    .equation {
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #fffbe8;
+      border: 3px solid #f6d856;
+      font-size: clamp(1.1rem, 3.3vw, 1.7rem);
+      font-weight: 900;
+      text-align: center;
+      width: min(420px, 92vw);
+    }
+
+    .equation.start-callout {
+      font-family: Impact, "Arial Black", "Trebuchet MS", sans-serif;
+      font-size: clamp(1.08rem, 3.1vw, 1.5rem);
+      letter-spacing: 0.8px;
+    }
+
+    .progress {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.9);
+      border: 3px solid #e6d8ff;
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .progress-text {
+      font-weight: 900;
+      color: #4f2da4;
+      font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+    }
+
+    .completed-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 28px;
+      word-break: break-word;
+    }
+
+    .combo-pill {
+      background: #f3ebff;
+      border: 2px solid #c9adff;
+      border-radius: 10px;
+      padding: 3px 9px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      white-space: normal;
+      width: 100%;
+    }
+
+    .bay {
+      background: rgba(95, 45, 191, 0.12);
+      border: 3px solid rgba(95, 45, 191, 0.26);
+      border-radius: 16px;
+      min-height: 168px;
+      width: min(700px, 96vw);
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 2px 10px rgba(95, 45, 191, 0.08);
+    }
+
+    .bay-label {
+      position: absolute;
+      left: 10px;
+      top: 8px;
+      font-weight: 900;
+      color: #4f2da4;
+      background: rgba(255,255,255,0.85);
+      border-radius: 999px;
+      padding: 2px 8px;
+      z-index: 3;
+      font-size: 0.82rem;
+      pointer-events: none;
+    }
+
+    .grab-badge {
+      position: absolute;
+      width: 86px;
+      height: 40px;
+      border-radius: 9px;
+      border: 2px solid #8b6dd8;
+      background: #fff;
+      color: #4f2da4;
+      font-weight: 900;
+      font-size: 1rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(38, 20, 74, 0.16);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .grab-badge.show {
+      display: flex;
+    }
+
+    .message {
+      min-height: 30px;
+      font-size: clamp(0.95rem, 2.7vw, 1.1rem);
+      font-weight: 800;
+      color: #4f2da4;
+      text-align: center;
+    }
+
+    .directions {
+      background: #fffbe8;
+      border: 3px solid #f6d856;
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #4f2da4;
+      line-height: 1.12;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .embed-card {
+      background: rgba(255,255,255,0.92);
+      border: 3px solid #e6d8ff;
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .embed-card h3 {
+      margin: 0 0 8px;
+      color: #4f2da4;
+      font-size: 1rem;
+    }
+
+    .bash-block {
+      width: 100%;
+      border-radius: 10px;
+      border: 2px solid #1f2a44;
+      padding: 8px;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.3;
+      background: #0d1529;
+      color: #aef2bf;
+    }
+
+    .eq-flash {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+      pointer-events: none;
+      background: rgba(19, 8, 42, 0.16);
+      font-family: "Hunters K Pop", "Impact", "Arial Black", "Trebuchet MS", sans-serif;
+      font-size: clamp(2.6rem, 12vw, 8rem);
+      line-height: 1;
+      font-weight: 900;
+      color: #ffe66d;
+      text-align: center;
+      text-shadow:
+        0 4px 0 #7b43df,
+        0 10px 24px rgba(0, 0, 0, 0.35);
+      transform: scale(0.9);
+      opacity: 0;
+    }
+
+    .eq-flash.show {
+      display: flex;
+      animation: eqFlashShow 2s ease forwards;
+    }
+
+    @keyframes idleSway {
+      0%, 100% { transform: translateX(0) translateY(0) rotate(-1deg); }
+      50% { transform: translateX(8px) translateY(-3px) rotate(1deg); }
+    }
+
+    @keyframes celebrate {
+      0% { transform: scale(1) rotate(0deg); }
+      30% { transform: scale(1.08) rotate(-3deg); }
+      60% { transform: scale(1.04) rotate(3deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes sparkleBurst {
+      0% { transform: scale(0) translateY(0); opacity: 0; }
+      20% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.4) translateY(-28px); opacity: 0; }
+    }
+
+    @keyframes eqFlashShow {
+      0% { transform: scale(0.75); opacity: 0; }
+      12% { transform: scale(1.04); opacity: 1; }
+      78% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1); opacity: 0; }
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 6px; }
+      .main-grid { grid-template-columns: 1fr; }
+      .play-stage { height: min(350px, 90vw); }
+      .bay { min-height: 190px; width: 100%; }
+      .ten-frame.small { width: 94px; height: 46px; }
+      .drop-zone { width: min(330px, 96vw); }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <div class="header">
+      <div class="title">Rumi's Make Ten Challenge</div>
+      <div class="hud">
+        <div class="chip" id="levelLabel">Level 1: Two Numbers</div>
+        <div class="chip" id="scoreLabel">Score: 0</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="center-panel">
+        <div class="play-stage">
+          <div class="rumi-wrap">
+            <div id="rumi" class="rumi" aria-label="Rumi character image">
+              <img id="rumiImg" class="rumi-img" src="rumi.png" alt="Rumi character" />
+              <div class="rumi-fallback">RUMI</div>
+            </div>
+            <div id="sparkles" class="sparkles" aria-hidden="true"></div>
+          </div>
+
+          <div id="dropZone" class="drop-zone" aria-label="Drop ten frames here">
+            <div id="centralFrame" class="ten-frame"></div>
+          </div>
+        </div>
+
+        <div id="equation" class="equation">Drag a ten frame to start!</div>
+        <div id="message" class="message"></div>
+
+        <div id="bay" class="bay" aria-label="Ten frame bay"></div>
+      </div>
+
+      <div class="side-panel">
+        <div class="directions">
+          Drag frames to make 10.<br />
+          Level 1: 2 numbers.<br />
+          Level 2: 3 numbers.<br />
+          Order matters. Find them all!
+        </div>
+
+        <div class="progress">
+          <div id="progressText" class="progress-text"></div>
+          <div id="completedList" class="completed-list"></div>
+        </div>
+
+        <div class="embed-card">
+          <h3>Embed Code</h3>
+          <pre class="bash-block">&lt;iframe src=\"https://your-domain.example/kpop-make-10.html\" width=\"100%\" height=\"900\" style=\"border:0;\" allow=\"fullscreen\"&gt;&lt;/iframe&gt;</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="eqFlash" class="eq-flash" aria-hidden="true"></div>
+
+  <script>
+    const bay = document.getElementById("bay");
+    const dropZone = document.getElementById("dropZone");
+    const centralFrame = document.getElementById("centralFrame");
+    const equationEl = document.getElementById("equation");
+    const messageEl = document.getElementById("message");
+    const scoreLabel = document.getElementById("scoreLabel");
+    const levelLabel = document.getElementById("levelLabel");
+    const progressText = document.getElementById("progressText");
+    const completedList = document.getElementById("completedList");
+    const rumi = document.getElementById("rumi");
+    const rumiImg = document.getElementById("rumiImg");
+    const sparkles = document.getElementById("sparkles");
+    const eqFlash = document.getElementById("eqFlash");
+
+    const CARD_W = 104;
+    const CARD_H = 50;
+    const BADGE_W = 86;
+    const BADGE_H = 40;
+
+    let score = 0;
+    let level = 1;
+    let selected = [];
+    let completed = new Set();
+    let voices = [];
+    let clearTimer = null;
+    let flashTimer = null;
+    let audioCtx = null;
+    let audioUnlocked = false;
+    let grabBadge = null;
+    const successAudioFiles = ["nice1.mp3", "nice2.mp3", "nice3.mp3", "nice4.mp3", "nice5.mp3", "nice6.mp3"];
+    const successAudioPool = successAudioFiles.map((src) => {
+      const a = new Audio(src);
+      a.preload = "auto";
+      return a;
+    });
+    const finishAudio = new Audio("finish.mp3");
+    const oopsAudio = new Audio("oops.mp3");
+    finishAudio.preload = "auto";
+    oopsAudio.preload = "auto";
+
+    const requiredLevel1 = [
+      [0, 10], [10, 0], [1, 9], [9, 1], [2, 8], [8, 2],
+      [3, 7], [7, 3], [4, 6], [6, 4], [5, 5]
+    ].map((arr) => arr.join("+"));
+
+    const requiredLevel2 = [];
+    for (let a = 0; a <= 10; a++) {
+      for (let b = 0; b <= 10; b++) {
+        for (let c = 0; c <= 10; c++) {
+          if (a + b + c === 10) requiredLevel2.push(`${a}+${b}+${c}`);
+        }
+      }
+    }
+
+    function getRequired() {
+      return level === 1 ? requiredLevel1 : requiredLevel2;
+    }
+
+    function formatComboKey(key) {
+      return `${key.replaceAll("+", " + ")} = 10`;
+    }
+
+    function buildTenFrame(container, value, color = "green") {
+      container.innerHTML = "";
+      for (let i = 0; i < 10; i++) {
+        const dot = document.createElement("div");
+        dot.className = "dot";
+        if (i < value) dot.classList.add(color);
+        container.appendChild(dot);
+      }
+    }
+
+    function drawCentralFrame() {
+      centralFrame.innerHTML = "";
+      for (let i = 0; i < 10; i++) {
+        const dot = document.createElement("div");
+        dot.className = "dot";
+        centralFrame.appendChild(dot);
+      }
+
+      const dots = [...centralFrame.children];
+      let idx = 0;
+      const colors = ["blue", "red", "teal"];
+      for (let group = 0; group < selected.length; group++) {
+        const value = selected[group];
+        for (let k = 0; k < value && idx < 10; k++, idx++) {
+          dots[idx].classList.add(colors[group] || "teal");
+        }
+      }
+    }
+
+    function updateEquation(overrideText = null) {
+      if (overrideText !== null) {
+        equationEl.classList.remove("start-callout");
+        equationEl.textContent = overrideText;
+        return;
+      }
+
+      if (selected.length === 0) {
+        equationEl.textContent = level === 1 ? "Drag a ten frame to start!" : "Drag three ten frames to make 10!";
+        equationEl.classList.add("start-callout");
+        return;
+      }
+      equationEl.classList.remove("start-callout");
+
+      if (level === 1) {
+        if (selected.length === 1) equationEl.textContent = `${selected[0]} +`;
+        if (selected.length === 2) equationEl.textContent = `${selected[0]} + ${selected[1]} = 10`;
+      }
+
+      if (level === 2) {
+        if (selected.length === 1) equationEl.textContent = `${selected[0]} +`;
+        if (selected.length === 2) equationEl.textContent = `${selected[0]} + ${selected[1]} +`;
+        if (selected.length === 3) equationEl.textContent = `${selected[0]} + ${selected[1]} + ${selected[2]} = 10`;
+      }
+    }
+
+    function updateProgress() {
+      const required = getRequired();
+      const remain = Math.max(0, required.length - completed.size);
+      const hint = level === 1 ? "advance" : "finish";
+      progressText.textContent = `${completed.size} of ${required.length} combinations completed - ${remain} more to ${hint}!`;
+
+      completedList.innerHTML = "";
+      const sorted = [...completed].sort((a, b) => {
+        const aa = a.split("+").map(Number);
+        const bb = b.split("+").map(Number);
+        for (let i = 0; i < Math.max(aa.length, bb.length); i++) {
+          if ((aa[i] || 0) !== (bb[i] || 0)) return (aa[i] || 0) - (bb[i] || 0);
+        }
+        return 0;
+      });
+
+      sorted.forEach((key) => {
+        const pill = document.createElement("div");
+        pill.className = "combo-pill";
+        pill.textContent = formatComboKey(key);
+        completedList.appendChild(pill);
+      });
+    }
+
+    function setScore(newScore) {
+      score = newScore;
+      scoreLabel.textContent = `Score: ${score}`;
+    }
+
+    function setMessage(text, isError = false) {
+      messageEl.textContent = text;
+      messageEl.style.color = isError ? "#b70f20" : "#4f2da4";
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        audioCtx = new AudioCtx();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function unlockAudio() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      if (audioUnlocked) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        gain.gain.value = 0.00001;
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.02);
+        audioUnlocked = true;
+      } catch (err) {
+      }
+      finishAudio.play().then(() => {
+        finishAudio.pause();
+        finishAudio.currentTime = 0;
+      }).catch(() => {});
+      oopsAudio.play().then(() => {
+        oopsAudio.pause();
+        oopsAudio.currentTime = 0;
+      }).catch(() => {});
+    }
+
+    function playSuccessSound() {
+      const clip = successAudioPool[Math.floor(Math.random() * successAudioPool.length)].cloneNode();
+      clip.play().catch(() => {});
+    }
+
+    function playFailSound() {
+      oopsAudio.currentTime = 0;
+      oopsAudio.play().catch(() => {});
+    }
+
+    function playFinishSound() {
+      finishAudio.currentTime = 0;
+      finishAudio.play().catch(() => {});
+    }
+
+    function playGrabSound() {
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(250, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.08);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.24, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } catch (err) {
+      }
+    }
+
+    function playDepositSound() {
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(780, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.1);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } catch (err) {
+      }
+    }
+
+    function showEquationFlash(text) {
+      clearTimeout(flashTimer);
+      eqFlash.textContent = text;
+      eqFlash.classList.remove("show");
+      void eqFlash.offsetWidth;
+      eqFlash.classList.add("show");
+      flashTimer = setTimeout(() => {
+        eqFlash.classList.remove("show");
+      }, 2000);
+    }
+
+    function showGrabBadge(value, card) {
+      if (!grabBadge) return;
+      const hx = Number(card.dataset.homeX || 0);
+      const hy = Number(card.dataset.homeY || 0);
+      const bx = hx + Math.max(2, Math.floor((CARD_W - BADGE_W) / 2));
+      const by = hy + Math.max(2, Math.floor((CARD_H - BADGE_H) / 2));
+      grabBadge.textContent = String(value);
+      grabBadge.style.left = `${bx}px`;
+      grabBadge.style.top = `${by}px`;
+      grabBadge.classList.add("show");
+    }
+
+    function hideGrabBadge() {
+      if (!grabBadge) return;
+      grabBadge.classList.remove("show");
+    }
+
+    function refreshVoices() {
+      voices = speechSynthesis.getVoices().filter((v) => /female|woman|zira|samantha|victoria|aria|ava|susan|lisa|karen/i.test(v.name));
+      if (!voices.length) voices = speechSynthesis.getVoices();
+    }
+
+    function speakPraise() {
+      if (!window.speechSynthesis) return;
+      const options = ["Good job!", "Nice!", "You got it!"];
+      const utter = new SpeechSynthesisUtterance(options[Math.floor(Math.random() * options.length)]);
+      utter.pitch = 1.1;
+      utter.rate = 1;
+      if (voices.length) utter.voice = voices[Math.floor(Math.random() * voices.length)];
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utter);
+    }
+
+    function fireSparkles() {
+      sparkles.innerHTML = "";
+      const points = [
+        [16, 20], [45, 8], [72, 16], [87, 38], [10, 62], [40, 74], [78, 70]
+      ];
+      points.forEach((pt, i) => {
+        const s = document.createElement("span");
+        s.style.left = `${pt[0]}%`;
+        s.style.top = `${pt[1]}%`;
+        s.style.animationDelay = `${i * 0.05}s`;
+        s.style.background = i % 2 ? "#ffe66d" : "#fff";
+        sparkles.appendChild(s);
+      });
+      sparkles.classList.add("show");
+      rumi.classList.add("celebrate");
+      setTimeout(() => {
+        sparkles.classList.remove("show");
+        rumi.classList.remove("celebrate");
+      }, 950);
+    }
+
+    function clearTurn() {
+      selected = [];
+      drawCentralFrame();
+      updateEquation();
+    }
+
+    function maybeAdvanceLevel() {
+      const required = getRequired();
+      if (completed.size < required.length) return;
+
+      if (level === 1) {
+        playFinishSound();
+        setMessage("Amazing! Level 1 complete. Level 2 unlocked: make 10 with THREE numbers!");
+        level = 2;
+        completed = new Set();
+        setScore(0);
+        levelLabel.textContent = "Level 2: Three Numbers";
+        clearTurn();
+        updateProgress();
+        return;
+      }
+
+      playFinishSound();
+      setMessage("Superstar! You finished Level 2 and mastered make 10 combos!");
+    }
+
+    function registerSuccess(nums) {
+      const key = nums.join("+");
+      const already = completed.has(key);
+
+      if (!already) {
+        completed.add(key);
+        setScore(score + 1);
+      }
+
+      drawCentralFrame();
+      updateEquation(`${nums.join(" + ")} = 10`);
+      showEquationFlash(`${nums.join(" + ")} = 10`);
+      updateProgress();
+
+      playSuccessSound();
+      speakPraise();
+      fireSparkles();
+
+      if (already) {
+        setMessage("That combination was already completed. Try a new one!");
+      } else {
+        setMessage("Great combo! Keep going!");
+      }
+
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(() => {
+        clearTurn();
+        maybeAdvanceLevel();
+      }, 1200);
+    }
+
+    function rejectDrop() {
+      playFailSound();
+      setMessage("Oops, that does not make 10. Try another frame!", true);
+      updateEquation();
+      drawCentralFrame();
+    }
+
+    function handleDropValue(value) {
+      clearTimeout(clearTimer);
+
+      if (level === 1) {
+        if (selected.length === 0) {
+          selected.push(value);
+          drawCentralFrame();
+          updateEquation();
+          setMessage("Now drag the second frame to make 10.");
+          return;
+        }
+
+        if (selected.length === 1) {
+          const a = selected[0];
+          const sum = a + value;
+          if (sum === 10) {
+            selected.push(value);
+            registerSuccess([a, value]);
+          } else {
+            rejectDrop();
+          }
+          return;
+        }
+      }
+
+      if (level === 2) {
+        if (selected.length === 0) {
+          selected.push(value);
+          drawCentralFrame();
+          updateEquation();
+          setMessage("Great! Add two more frames to make 10.");
+          return;
+        }
+
+        if (selected.length === 1) {
+          const partial = selected[0] + value;
+          if (partial > 10) {
+            rejectDrop();
+          } else {
+            selected.push(value);
+            drawCentralFrame();
+            updateEquation();
+            setMessage("One more frame! Make the total 10.");
+          }
+          return;
+        }
+
+        if (selected.length === 2) {
+          const total = selected[0] + selected[1] + value;
+          if (total === 10) {
+            selected.push(value);
+            registerSuccess([...selected]);
+          } else {
+            rejectDrop();
+          }
+        }
+      }
+    }
+
+    function createBayFrames() {
+      for (let n = 0; n <= 10; n++) {
+        const frame = document.createElement("div");
+        frame.className = "ten-frame small";
+        frame.dataset.value = String(n);
+        frame.style.left = "0px";
+        frame.style.top = "0px";
+
+        buildTenFrame(frame, n, "green");
+        bay.appendChild(frame);
+      }
+    }
+
+    function layoutBayFramesOrdered() {
+      const frames = [...bay.querySelectorAll(".ten-frame.small")];
+      const bayRect = bay.getBoundingClientRect();
+      const width = bayRect.width;
+      const height = bayRect.height;
+      const topOffset = 32;
+      const leftPad = 6;
+      const rowGap = 5;
+      const colGap = 5;
+      const usableWidth = Math.max(1, width - leftPad * 2);
+      const cols = Math.max(1, Math.floor((usableWidth + colGap) / (CARD_W + colGap)));
+
+      frames.forEach((frame, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const x = leftPad + col * (CARD_W + colGap);
+        const y = topOffset + row * (CARD_H + rowGap);
+        const sx = Math.max(4, Math.min(x, width - CARD_W - 4));
+        const sy = Math.max(topOffset + 2, Math.min(y, height - CARD_H - 4));
+        frame.dataset.homeX = String(sx);
+        frame.dataset.homeY = String(sy);
+        frame.style.position = "absolute";
+        frame.style.left = `${sx}px`;
+        frame.style.top = `${sy}px`;
+      });
+    }
+
+    let dragState = null;
+
+    function clampToBay(left, top) {
+      const maxX = bay.clientWidth - CARD_W - 4;
+      const minY = 34;
+      const maxY = bay.clientHeight - CARD_H - 4;
+      return {
+        left: Math.max(4, Math.min(left, maxX)),
+        top: Math.max(minY, Math.min(top, maxY))
+      };
+    }
+
+    function setupDrag() {
+      bay.addEventListener("pointerdown", (e) => {
+        const card = e.target.closest(".ten-frame.small");
+        if (!card) return;
+
+        unlockAudio();
+        playGrabSound();
+        showGrabBadge(card.dataset.value, card);
+        e.preventDefault();
+
+        const rect = card.getBoundingClientRect();
+
+        dragState = {
+          card,
+          pointerId: e.pointerId,
+          offsetX: e.clientX - rect.left,
+          offsetY: e.clientY - rect.top,
+          value: Number(card.dataset.value)
+        };
+
+        card.classList.add("dragging");
+        card.setPointerCapture(e.pointerId);
+
+        card.style.position = "fixed";
+        card.style.left = `${rect.left}px`;
+        card.style.top = `${rect.top}px`;
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        e.preventDefault();
+
+        const left = e.clientX - dragState.offsetX;
+        const top = e.clientY - dragState.offsetY;
+        dragState.card.style.left = `${left}px`;
+        dragState.card.style.top = `${top}px`;
+
+        const dz = dropZone.getBoundingClientRect();
+        const inside = e.clientX >= dz.left && e.clientX <= dz.right && e.clientY >= dz.top && e.clientY <= dz.bottom;
+        dropZone.classList.toggle("active", inside);
+      });
+
+      function endDrag(e) {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+
+        const card = dragState.card;
+        card.classList.remove("dragging");
+        dropZone.classList.remove("active");
+        hideGrabBadge();
+
+        const bayRect = bay.getBoundingClientRect();
+        const dz = dropZone.getBoundingClientRect();
+        const insideDrop = e.clientX >= dz.left && e.clientX <= dz.right && e.clientY >= dz.top && e.clientY <= dz.bottom;
+        const insideBay = e.clientX >= bayRect.left && e.clientX <= bayRect.right && e.clientY >= bayRect.top && e.clientY <= bayRect.bottom;
+
+        if (insideDrop) {
+          playDepositSound();
+          handleDropValue(dragState.value);
+          card.style.position = "absolute";
+          card.style.left = `${card.dataset.homeX}px`;
+          card.style.top = `${card.dataset.homeY}px`;
+        } else if (insideBay) {
+          card.style.position = "absolute";
+          card.style.left = `${card.dataset.homeX}px`;
+          card.style.top = `${card.dataset.homeY}px`;
+        } else {
+          card.style.position = "absolute";
+          card.style.left = `${card.dataset.homeX}px`;
+          card.style.top = `${card.dataset.homeY}px`;
+        }
+
+        dragState = null;
+      }
+
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", endDrag);
+    }
+
+    function init() {
+      const unlockFromPage = () => {
+        unlockAudio();
+        window.removeEventListener("pointerdown", unlockFromPage);
+        window.removeEventListener("touchstart", unlockFromPage);
+        window.removeEventListener("mousedown", unlockFromPage);
+      };
+      window.addEventListener("pointerdown", unlockFromPage, { once: true });
+      window.addEventListener("touchstart", unlockFromPage, { once: true });
+      window.addEventListener("mousedown", unlockFromPage, { once: true });
+
+      rumiImg.addEventListener("error", () => {
+        rumi.classList.add("show-fallback");
+      });
+
+      createBayFrames();
+      grabBadge = document.createElement("div");
+      grabBadge.className = "grab-badge";
+      bay.appendChild(grabBadge);
+      drawCentralFrame();
+      updateEquation();
+      updateProgress();
+      setMessage("Find all combinations that make 10!");
+      setupDrag();
+      layoutBayFramesOrdered();
+
+      refreshVoices();
+      if (window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = refreshVoices;
+      }
+
+      window.addEventListener("resize", () => {
+        const cards = [...bay.querySelectorAll(".ten-frame.small")];
+        cards.forEach((card) => {
+          const clamped = clampToBay(Number(card.dataset.homeX), Number(card.dataset.homeY));
+          card.dataset.homeX = String(clamped.left);
+          card.dataset.homeY = String(clamped.top);
+          card.style.left = `${clamped.left}px`;
+          card.style.top = `${clamped.top}px`;
+        });
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
