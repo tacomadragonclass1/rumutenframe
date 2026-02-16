@@ -47,12 +47,11 @@
       background: linear-gradient(135deg, var(--purple-1), var(--purple-2));
       color: white;
       border-radius: 16px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
+      padding: 3px 10px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
+      column-gap: 8px;
       box-shadow: var(--shadow);
     }
 
@@ -63,6 +62,34 @@
       font-family: "Hunters K Pop", "Impact", "Arial Black", "Trebuchet MS", sans-serif;
       text-transform: none;
       text-shadow: 0 2px 0 rgba(0, 0, 0, 0.22), 0 0 10px rgba(255, 230, 109, 0.35);
+      min-width: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .title img {
+      display: block;
+      width: 80%;
+      max-width: none;
+      max-height: none;
+      height: auto;
+      object-fit: contain;
+      margin-top: -12px;
+      margin-bottom: -12px;
+    }
+
+    .title-fallback {
+      display: none;
+    }
+
+    .title.show-fallback .title-fallback {
+      display: block;
+    }
+
+    .title.show-fallback img {
+      display: none;
     }
 
     .hud {
@@ -70,6 +97,7 @@
       gap: 10px;
       font-size: clamp(0.9rem, 2vw, 1.1rem);
       font-weight: 800;
+      justify-self: end;
     }
 
     .chip {
@@ -78,6 +106,21 @@
       border-radius: 999px;
       padding: 6px 12px;
       white-space: nowrap;
+    }
+
+    .chip-btn {
+      cursor: pointer;
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+
+    .music-btn {
+      width: 100%;
+      justify-self: stretch;
+      text-align: center;
+      background: linear-gradient(135deg, var(--purple-1), var(--purple-2));
+      border-color: rgba(255, 255, 255, 0.5);
     }
 
     .main-grid {
@@ -120,19 +163,45 @@
     }
 
     .drop-zone {
-      width: min(330px, 92vw);
+      width: min(396px, 92vw);
       padding: 10px;
       border-radius: 16px;
       border: 4px dashed rgba(95, 45, 191, 0.45);
       background: rgba(255, 255, 255, 0.76);
       transition: transform 0.18s ease, box-shadow 0.18s ease;
-      position: relative;
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%);
       z-index: 4;
+      overflow: hidden;
     }
 
     .drop-zone.active {
-      transform: scale(1.02);
+      transform: translateX(-50%) scale(1.02);
       box-shadow: 0 0 0 6px rgba(58, 134, 255, 0.15);
+    }
+
+    .drop-zone.success-jiggle {
+      animation: tenFrameJiggle 5s ease-in-out forwards;
+    }
+
+    .confetti-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      overflow: hidden;
+    }
+
+    .confetti {
+      position: absolute;
+      top: -18px;
+      width: 8px;
+      height: 14px;
+      border-radius: 3px;
+      opacity: 0.95;
+      animation: confettiFall 5s linear forwards;
     }
 
     .ten-frame {
@@ -486,20 +555,46 @@
       100% { transform: scale(1); opacity: 0; }
     }
 
+    @keyframes tenFrameJiggle {
+      0%, 100% { transform: translateX(-50%) rotate(0deg); }
+      6% { transform: translateX(-50%) rotate(-1.2deg); }
+      12% { transform: translateX(-50%) rotate(1.2deg); }
+      18% { transform: translateX(-50%) rotate(-1deg); }
+      24% { transform: translateX(-50%) rotate(1deg); }
+      30% { transform: translateX(-50%) rotate(-0.8deg); }
+      36% { transform: translateX(-50%) rotate(0.8deg); }
+      42% { transform: translateX(-50%) rotate(-0.6deg); }
+      48% { transform: translateX(-50%) rotate(0.6deg); }
+      54% { transform: translateX(-50%) rotate(-0.4deg); }
+      60% { transform: translateX(-50%) rotate(0.4deg); }
+      68%, 100% { transform: translateX(-50%) rotate(0deg); }
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      8% { opacity: 1; }
+      100% { transform: translateY(220px) rotate(700deg); opacity: 0; }
+    }
+
     @media (max-width: 700px) {
       body { padding: 6px; }
       .main-grid { grid-template-columns: 1fr; }
+      .header { grid-template-columns: 1fr; row-gap: 6px; }
+      .hud { justify-self: start; }
       .play-stage { height: min(350px, 90vw); }
       .bay { min-height: 190px; width: 100%; }
       .ten-frame.small { width: 94px; height: 46px; }
-      .drop-zone { width: min(330px, 96vw); }
+      .drop-zone { width: min(396px, 96vw); }
     }
   </style>
 </head>
 <body>
   <div class="game-shell">
     <div class="header">
-      <div class="title">Rumi's Make Ten Challenge</div>
+      <div id="titleWrap" class="title">
+        <img id="titleImg" src="title.png" alt="Rumi's Make Ten Challenge" />
+        <span class="title-fallback">Rumi's Make Ten Challenge</span>
+      </div>
       <div class="hud">
         <div class="chip" id="levelLabel">Level 1: Two Numbers</div>
         <div class="chip" id="scoreLabel">Score: 0</div>
@@ -529,6 +624,8 @@
       </div>
 
       <div class="side-panel">
+        <button id="musicToggle" class="chip chip-btn music-btn" type="button" aria-pressed="true">Music On</button>
+
         <div class="directions">
           Drag frames to make 10.<br />
           Level 1: 2 numbers.<br />
@@ -543,7 +640,7 @@
 
         <div class="embed-card">
           <h3>Embed Code</h3>
-          <pre class="bash-block">&lt;iframe src=\"https://your-domain.example/kpop-make-10.html\" width=\"100%\" height=\"900\" style=\"border:0;\" allow=\"fullscreen\"&gt;&lt;/iframe&gt;</pre>
+          <pre class="bash-block">&lt;iframe src=\"https://tacomadragonclass1.github.io/rumutenframe/\" width=\"100%\" height=\"900\" style=\"border:0;\" allow=\"fullscreen\"&gt;&lt;/iframe&gt;</pre>
         </div>
       </div>
     </div>
@@ -559,17 +656,24 @@
     const messageEl = document.getElementById("message");
     const scoreLabel = document.getElementById("scoreLabel");
     const levelLabel = document.getElementById("levelLabel");
+    const musicToggle = document.getElementById("musicToggle");
     const progressText = document.getElementById("progressText");
     const completedList = document.getElementById("completedList");
     const rumi = document.getElementById("rumi");
     const rumiImg = document.getElementById("rumiImg");
     const sparkles = document.getElementById("sparkles");
+    const titleWrap = document.getElementById("titleWrap");
+    const titleImg = document.getElementById("titleImg");
     const eqFlash = document.getElementById("eqFlash");
+    const confettiLayer = document.createElement("div");
+    confettiLayer.className = "confetti-layer";
+    dropZone.appendChild(confettiLayer);
 
     const CARD_W = 104;
     const CARD_H = 50;
     const BADGE_W = 86;
     const BADGE_H = 40;
+    const TEN_FRAME_CELEBRATION_MS = 5000;
 
     let score = 0;
     let level = 1;
@@ -578,9 +682,14 @@
     let voices = [];
     let clearTimer = null;
     let flashTimer = null;
+    let confettiTimer = null;
+    let equationHintActive = false;
     let audioCtx = null;
     let audioUnlocked = false;
     let grabBadge = null;
+    let gameStarted = false;
+    let mistakeStreak = 0;
+    let firstDropCounts = {};
     const successAudioFiles = ["nice1.mp3", "nice2.mp3", "nice3.mp3", "nice4.mp3", "nice5.mp3", "nice6.mp3"];
     const successAudioPool = successAudioFiles.map((src) => {
       const a = new Audio(src);
@@ -589,8 +698,33 @@
     });
     const finishAudio = new Audio("finish.mp3");
     const oopsAudio = new Audio("oops.mp3");
+    const musicAudio = new Audio("sodapop.mp3");
     finishAudio.preload = "auto";
     oopsAudio.preload = "auto";
+    musicAudio.preload = "auto";
+    musicAudio.autoplay = true;
+    musicAudio.loop = true;
+    musicAudio.volume = 0.32;
+    let musicEnabled = true;
+
+    function updateMusicUI() {
+      musicToggle.textContent = musicEnabled ? "Music On" : "Music Off";
+      musicToggle.setAttribute("aria-pressed", String(musicEnabled));
+    }
+
+    function applyMusicState() {
+      if (musicEnabled) {
+        musicAudio.play().catch(() => {});
+      } else {
+        musicAudio.pause();
+      }
+      updateMusicUI();
+    }
+
+    function tryStartMusicOnLoad() {
+      if (!musicEnabled) return;
+      musicAudio.play().catch(() => {});
+    }
 
     const requiredLevel1 = [
       [0, 10], [10, 0], [1, 9], [9, 1], [2, 8], [8, 2],
@@ -644,6 +778,8 @@
     }
 
     function updateEquation(overrideText = null) {
+      if (equationHintActive && overrideText === null) return;
+
       if (overrideText !== null) {
         equationEl.classList.remove("start-callout");
         equationEl.textContent = overrideText;
@@ -651,8 +787,10 @@
       }
 
       if (selected.length === 0) {
-        equationEl.textContent = level === 1 ? "Drag a ten frame to start!" : "Drag three ten frames to make 10!";
-        equationEl.classList.add("start-callout");
+        if (!gameStarted) {
+          equationEl.textContent = level === 1 ? "Drag a ten frame to start!" : "Drag three ten frames to make 10!";
+          equationEl.classList.add("start-callout");
+        }
         return;
       }
       equationEl.classList.remove("start-callout");
@@ -667,6 +805,48 @@
         if (selected.length === 2) equationEl.textContent = `${selected[0]} + ${selected[1]} +`;
         if (selected.length === 3) equationEl.textContent = `${selected[0]} + ${selected[1]} + ${selected[2]} = 10`;
       }
+    }
+
+    function showEquationHint(text) {
+      equationHintActive = true;
+      updateEquation(text);
+    }
+
+    function clearEquationHint() {
+      if (!equationHintActive) return;
+      equationHintActive = false;
+      updateEquation();
+    }
+
+    function getUnusedFirstAddend() {
+      for (let n = 0; n <= 10; n++) {
+        if ((firstDropCounts[n] || 0) === 0) return n;
+      }
+      return null;
+    }
+
+    function getSuggestionForCurrentState() {
+      if (level === 1 && selected.length === 1) {
+        const needed = 10 - selected[0];
+        if (needed >= 0 && needed <= 10) return `${selected[0]} + ${needed} = 10`;
+      }
+
+      if (level === 2) {
+        if (selected.length === 1) {
+          const remain = 10 - selected[0];
+          if (remain >= 0 && remain <= 10) {
+            const b = Math.floor(remain / 2);
+            const c = remain - b;
+            return `${selected[0]} + ${b} + ${c} = 10`;
+          }
+        }
+        if (selected.length === 2) {
+          const need = 10 - selected[0] - selected[1];
+          if (need >= 0 && need <= 10) return `${selected[0]} + ${selected[1]} + ${need} = 10`;
+        }
+      }
+
+      return level === 1 ? "Try numbers that add to 10!" : "Try 3 numbers that add to 10!";
     }
 
     function updateProgress() {
@@ -737,6 +917,9 @@
         oopsAudio.pause();
         oopsAudio.currentTime = 0;
       }).catch(() => {});
+      if (musicEnabled) {
+        musicAudio.play().catch(() => {});
+      }
     }
 
     function playSuccessSound() {
@@ -803,6 +986,39 @@
       flashTimer = setTimeout(() => {
         eqFlash.classList.remove("show");
       }, 2000);
+    }
+
+    function playTenFrameCelebration() {
+      const colors = ["#ffe66d", "#3a86ff", "#f94144", "#27c6a7", "#7b43df"];
+      confettiLayer.innerHTML = "";
+      for (let i = 0; i < 30; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.style.left = `${Math.random() * 96 + 2}%`;
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = `${Math.random() * 1.2}s`;
+        piece.style.animationDuration = `${4.2 + Math.random() * 0.9}s`;
+        confettiLayer.appendChild(piece);
+      }
+      dropZone.classList.remove("success-jiggle");
+      void dropZone.offsetWidth;
+      dropZone.classList.add("success-jiggle");
+      clearTimeout(confettiTimer);
+      confettiTimer = setTimeout(() => {
+        dropZone.classList.remove("success-jiggle");
+        confettiLayer.innerHTML = "";
+      }, TEN_FRAME_CELEBRATION_MS);
+    }
+
+    function finishSuccessCycleNow() {
+      clearTimeout(clearTimer);
+      clearTimeout(confettiTimer);
+      clearTimer = null;
+      confettiTimer = null;
+      dropZone.classList.remove("success-jiggle");
+      confettiLayer.innerHTML = "";
+      clearTurn();
+      maybeAdvanceLevel();
     }
 
     function showGrabBadge(value, card) {
@@ -874,6 +1090,8 @@
         setMessage("Amazing! Level 1 complete. Level 2 unlocked: make 10 with THREE numbers!");
         level = 2;
         completed = new Set();
+        firstDropCounts = {};
+        mistakeStreak = 0;
         setScore(0);
         levelLabel.textContent = "Level 2: Three Numbers";
         clearTurn();
@@ -898,10 +1116,12 @@
       updateEquation(`${nums.join(" + ")} = 10`);
       showEquationFlash(`${nums.join(" + ")} = 10`);
       updateProgress();
+      mistakeStreak = 0;
 
       playSuccessSound();
       speakPraise();
       fireSparkles();
+      playTenFrameCelebration();
 
       if (already) {
         setMessage("That combination was already completed. Try a new one!");
@@ -911,9 +1131,8 @@
 
       clearTimeout(clearTimer);
       clearTimer = setTimeout(() => {
-        clearTurn();
-        maybeAdvanceLevel();
-      }, 1200);
+        finishSuccessCycleNow();
+      }, TEN_FRAME_CELEBRATION_MS);
     }
 
     function rejectDrop() {
@@ -921,17 +1140,31 @@
       setMessage("Oops, that does not make 10. Try another frame!", true);
       updateEquation();
       drawCentralFrame();
+      mistakeStreak += 1;
+      if (mistakeStreak >= 2) {
+        showEquationHint(`Hint: ${getSuggestionForCurrentState()}`);
+      }
     }
 
     function handleDropValue(value) {
       clearTimeout(clearTimer);
+      clearEquationHint();
 
       if (level === 1) {
         if (selected.length === 0) {
+          gameStarted = true;
+          firstDropCounts[value] = (firstDropCounts[value] || 0) + 1;
           selected.push(value);
+          mistakeStreak = 0;
           drawCentralFrame();
           updateEquation();
           setMessage("Now drag the second frame to make 10.");
+          if ((firstDropCounts[value] || 0) > 2) {
+            const alt = getUnusedFirstAddend();
+            if (alt !== null) {
+              showEquationHint(`Let's try a different number! How about ${alt}?`);
+            }
+          }
           return;
         }
 
@@ -950,10 +1183,19 @@
 
       if (level === 2) {
         if (selected.length === 0) {
+          gameStarted = true;
+          firstDropCounts[value] = (firstDropCounts[value] || 0) + 1;
           selected.push(value);
+          mistakeStreak = 0;
           drawCentralFrame();
           updateEquation();
           setMessage("Great! Add two more frames to make 10.");
+          if ((firstDropCounts[value] || 0) > 2) {
+            const alt = getUnusedFirstAddend();
+            if (alt !== null) {
+              showEquationHint(`Let's try a different number! How about ${alt}?`);
+            }
+          }
           return;
         }
 
@@ -1039,6 +1281,9 @@
         const card = e.target.closest(".ten-frame.small");
         if (!card) return;
 
+        if (clearTimer) {
+          finishSuccessCycleNow();
+        }
         unlockAudio();
         playGrabSound();
         showGrabBadge(card.dataset.value, card);
@@ -1126,6 +1371,17 @@
       rumiImg.addEventListener("error", () => {
         rumi.classList.add("show-fallback");
       });
+      titleImg.addEventListener("error", () => {
+        titleWrap.classList.add("show-fallback");
+      });
+
+      musicToggle.addEventListener("click", () => {
+        unlockAudio();
+        musicEnabled = !musicEnabled;
+        applyMusicState();
+      });
+      updateMusicUI();
+      tryStartMusicOnLoad();
 
       createBayFrames();
       grabBadge = document.createElement("div");
